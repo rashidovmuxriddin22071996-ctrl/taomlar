@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Taomlar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#f6f7f6">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--g:#0b5d3b;--g2:#e7f3ec;--bg:#f6f7f6;--card:#fff;--tx:#1b1f1d;--mut:#7a837e;--line:#e8ebe9;--red:#d64545}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.35 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px 16px 8px}
+header h1{margin:0;font-size:24px;font-weight:800}
+header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+main{padding:4px 16px 150px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.name{font-weight:700}
+.sub{color:var(--mut);font-size:13px}
+.price{font-weight:700;white-space:nowrap}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--g2);display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:#fff;margin-bottom:10px;outline:none}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;background:var(--g);color:#fff;cursor:pointer}
+.btn.lite{background:var(--g2);color:var(--g)}
+.btn.out{background:#fff;color:var(--g);border:1.5px dashed var(--g)}
+.btn.red{background:#fdeaea;color:var(--red)}
+.btn:disabled{opacity:.45}
+.fab{position:fixed;left:16px;right:16px;bottom:74px;z-index:6}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:none;color:var(--mut);font-size:11px;font-weight:600;padding:4px 0;cursor:pointer}
+nav button b{display:block;font-size:22px;line-height:1.2}
+nav button.on{color:var(--g)}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px;cursor:pointer;color:var(--tx)}
+.chip.on{background:var(--g);border-color:var(--g);color:#fff}
+.day{min-width:44px;text-align:center}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--g2);color:var(--g);border-radius:10px;padding:5px 6px 5px 10px;font-weight:600;font-size:13px;margin:4px 6px 0 0}
+.tag i{font-style:normal;background:#fff;border-radius:7px;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mut)}
+h3{margin:16px 0 6px;font-size:15px}
+.x{border:0;background:#f1f2f1;border-radius:10px;width:32px;height:32px;font-size:16px;color:var(--mut);cursor:pointer;flex:none}
+/* sheet */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:flex-end}
+.sheet{background:var(--bg);width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 12px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff;outline:none;color:var(--tx)}
+input:focus{border-color:var(--g)}
+.seg{display:flex;background:#eceeed;border-radius:12px;padding:3px}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut);cursor:pointer}
+.seg button.on{background:#fff;color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.qty{width:90px;text-align:right;padding:9px}
+.total{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;margin:14px 0 10px}
+.total span:last-child{color:var(--g)}
+.gap{height:10px}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li.done .name{text-decoration:line-through;color:var(--mut)}
+.cb{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.li.done .cb{background:var(--g);border-color:var(--g)}
+.toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);background:#1b1f1d;color:#fff;padding:10px 16px;border-radius:12px;z-index:50;font-size:14px}
+</style>
+</head>
+<body>
+<header><h1 id="ttl"></h1><p id="stl"></p></header>
+<main id="main"></main>
+<div id="fab"></div>
+<nav>
+ <button data-tab="mah"><b>🧺</b>Mahsulotlar</button>
+ <button data-tab="tao"><b>🍲</b>Taomlar</button>
+ <button data-tab="haf"><b>📅</b>Hafta</button>
+</nav>
+<div id="modal"></div>
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#f6f7f6'); tg.setBackgroundColor('#f6f7f6'); } catch(e){} }
+
+const KUNLAR = ['Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba','Yakshanba'];
+const KQ = ['Du','Se','Ch','Pa','Ju','Sh','Ya'];
+const BIRLIK = {kg:{n:'kg',m:'g',k:1000}, l:{n:'litr',m:'ml',k:1000}, dona:{n:'dona',m:'dona',k:1}};
+const IKON = ['🥩','🍚','🥕','🧅','🌻','🥚','🌱','🥔','🍅','🌶️','🧂','🍞','🥛','🧈','🍗','🐟','🥬','🍋','🧄','🍯'];
+const TIKON = ['🍲','🍛','🥘','🍜','🥗','🍝','🥟','🍳','🍖','🥙'];
+
+let D = {mah:[], tao:[], haf:{0:[],1:[],2:[],3:[],4:[],5:[],6:[]}, olingan:{}};
+let tab = 'mah', qidir = '', tanKun = new Set(), tanTaom = new Set();
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pul = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm";
+const son = n => (Math.round(n*100)/100).toString().replace('.', ',');
+const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const mahById = i => D.mah.find(m => m.id === i);
+const taoById = i => D.tao.find(t => t.id === i);
+
+function miqdorMatn(q, birlik){ // q — mayda birlikda (g/ml/dona)
+  const b = BIRLIK[birlik] || BIRLIK.dona;
+  if (b.k > 1 && q >= b.k) return son(q / b.k) + ' ' + (birlik === 'kg' ? 'kg' : 'l');
+  return son(q) + ' ' + b.m;
+}
+function qatorNarx(it){ const m = mahById(it.pid); if (!m) return 0; return (it.q / (BIRLIK[m.b]||BIRLIK.dona).k) * m.narx; }
+function taomNarx(t){ return t.items.reduce((s, it) => s + qatorNarx(it), 0); }
+
+/* ---------- saqlash ---------- */
+const LS = 'taomlar_v1';
+function cloud(){ return tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') ? tg.CloudStorage : null; }
+let saqlashT;
+function save(){
+  try { localStorage.setItem(LS, JSON.stringify(D)); } catch(e){}
+  clearTimeout(saqlashT); saqlashT = setTimeout(cloudYoz, 600);
+}
+function cloudYoz(){
+  const c = cloud(); if (!c) return;
+  const s = JSON.stringify(D), n = Math.ceil(s.length / 4000) || 1;
+  for (let i = 0; i < n; i++) c.setItem('d' + i, s.slice(i*4000, (i+1)*4000), () => {});
+  c.setItem('dn', String(n), () => {});
+}
+function yukla(){
+  return new Promise(res => {
+    let lok = null; try { lok = JSON.parse(localStorage.getItem(LS)); } catch(e){}
+    const c = cloud();
+    if (!c) return res(lok);
+    let tugadi = false; const vaqt = setTimeout(() => { tugadi = true; res(lok); }, 2500);
+    c.getItem('dn', (e, n) => {
+      if (tugadi) return;
+      n = parseInt(n); if (e || !n) { clearTimeout(vaqt); return res(lok); }
+      const k = []; for (let i = 0; i < n; i++) k.push('d' + i);
+      c.getItems(k, (e2, v) => {
+        if (tugadi) return; clearTimeout(vaqt);
+        try { res(e2 ? lok : JSON.parse(k.map(x => v[x] || '').join(''))); } catch(x){ res(lok); }
+      });
+    });
+  });
+}
+function namuna(){
+  const m = (n, b, narx, ic) => ({id:id(), n, b, narx, ic});
+  const gosht = m("Mol go'shti",'kg',120000,'🥩'), guruch = m('Guruch','kg',18000,'🍚'), sabzi = m('Sabzi','kg',6000,'🥕'),
+        piyoz = m('Piyoz','kg',5000,'🧅'), yog = m("O'simlik yog'i",'l',25000,'🌻'), mosh = m('Mosh','kg',22000,'🌱'),
+        kart = m('Kartoshka','kg',5000,'🥔'), pom = m('Pomidor','kg',12000,'🍅'), tuxum = m('Tuxum','dona',1500,'🥚');
+  D.mah = [gosht, guruch, sabzi, piyoz, yog, mosh, kart, pom, tuxum];
+  D.tao = [
+    {id:id(), n:'Osh', ic:'🥘', items:[{pid:gosht.id,q:500},{pid:guruch.id,q:1000},{pid:sabzi.id,q:1000},{pid:piyoz.id,q:300},{pid:yog.id,q:200}]},
+    {id:id(), n:"Moshxo'rda", ic:'🍲', items:[{pid:mosh.id,q:300},{pid:guruch.id,q:200},{pid:gosht.id,q:300},{pid:kart.id,q:300},{pid:piyoz.id,q:150},{pid:pom.id,q:200},{pid:yog.id,q:50}]}
+  ];
+}
+
+/* ---------- ko'rinishlar ---------- */
+function render(){
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  ({mah:rMah, tao:rTao, haf:rHaf})[tab]();
+}
+function rMah(){
+  $('#ttl').textContent = 'Mahsulotlar';
+  $('#stl').textContent = D.mah.length + ' ta mahsulot · narxi 1 kg / 1 litr / 1 dona uchun';
+  const q = qidir.toLowerCase();
+  const ro = D.mah.filter(m => m.n.toLowerCase().includes(q)).sort((a,b) => a.n.localeCompare(b.n));
+  $('#main').innerHTML = `<input class="search" id="qd" placeholder="🔍 Qidirish..." value="${esc(qidir)}">` +
+    (ro.length ? ro.map(m => `<div class="card row" data-mah="${m.id}">
+      <div class="ic">${m.ic||'🛒'}</div>
+      <div class="grow"><div class="name">${esc(m.n)}</div><div class="sub">1 ${BIRLIK[m.b].n}</div></div>
+      <div class="price">${pul(m.narx)}</div></div>`).join('')
+      : `<div class="empty">${D.mah.length ? 'Topilmadi' : "Hali mahsulot yo'q.<br>Pastdagi tugma bilan qo'shing."}</div>`);
+  $('#fab').innerHTML = `<button class="btn fab" id="yangiMah">+ Mahsulot qo'shish</button>`;
+  const qd = $('#qd'); qd.oninput = () => { qidir = qd.value; const p = qd.selectionStart; rMah(); const n = $('#qd'); n.focus(); n.setSelectionRange(p,p); };
+}
+function rTao(){
+  $('#ttl').textContent = 'Taomlar';
+  $('#stl').textContent = D.tao.length + ' ta taom · tannarx mahsulot narxidan hisoblanadi';
+  $('#main').innerHTML = D.tao.length ? D.tao.map(t => `<div class="card row" data-tao="${t.id}">
+      <div class="ic">${t.ic||'🍲'}</div>
+      <div class="grow"><div class="name">${esc(t.n)}</div><div class="sub">${t.items.length} ta mahsulot</div></div>
+      <div style="text-align:right"><div class="sub">Tannarxi</div><div class="price" style="color:var(--g)">${pul(taomNarx(t))}</div></div></div>`).join('')
+    : `<div class="empty">Hali taom yo'q.<br>«Taom yasash» tugmasini bosing.</div>`;
+  $('#fab').innerHTML = `<button class="btn fab" id="yangiTao">+ Taom yasash</button>`;
+}
+function rHaf(){
+  $('#ttl').textContent = 'Haftalik menyu';
+  let jami = 0; for (let k = 0; k < 7; k++) D.haf[k].forEach(t => { const x = taoById(t); if (x) jami += taomNarx(x); });
+  $('#stl').textContent = 'Hafta jami: ' + pul(jami);
+  let h = `<div class="card"><div class="name">1. Kunlarni tanlang</div>
+    <div class="chips">${KQ.map((k,i) => `<button class="chip day ${tanKun.has(i)?'on':''}" data-kun="${i}">${k}</button>`).join('')}</div>
+    <div class="name">2. Taomlarni tanlang</div>
+    <div class="chips">${D.tao.length ? D.tao.map(t => `<button class="chip ${tanTaom.has(t.id)?'on':''}" data-tt="${t.id}">${t.ic||''} ${esc(t.n)}</button>`).join('') : '<span class="sub">Avval «Taomlar» bo\'limida taom yasang</span>'}</div>
+    <button class="btn" id="kungaQosh" ${tanKun.size && tanTaom.size ? '' : 'disabled'}>Tanlangan kunlarga qo'shish</button></div>`;
+  h += KUNLAR.map((k,i) => {
+    const list = D.haf[i].map((t, j) => ({x: taoById(t), j})).filter(o => o.x);
+    const kn = list.reduce((s,o) => s + taomNarx(o.x), 0);
+    return `<div class="card"><div class="row"><div class="grow name">${k}</div><div class="sub">${list.length ? pul(kn) : ''}</div></div>
+      <div>${list.length ? list.map(o => `<span class="tag">${o.x.ic||''} ${esc(o.x.n)} <i data-del="${i}:${o.j}">✕</i></span>`).join('') : '<span class="sub">— bo\'sh</span>'}</div></div>`;
+  }).join('');
+  h += `<button class="btn red" id="tozala" style="margin-top:6px">Haftani tozalash</button>`;
+  $('#main').innerHTML = h;
+  $('#fab').innerHTML = `<button class="btn fab" id="royxat">📋 Ro'yxat · ${pul(jami)}</button>`;
+}
+
+/* ---------- oynalar ---------- */
+function ochOyna(html){ $('#modal').innerHTML = `<div class="ov" id="ov"><div class="sheet">${html}</div></div>`; $('#ov').onclick = e => { if (e.target.id === 'ov') yop(); }; }
+function yop(){ $('#modal').innerHTML = ''; }
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
+function tasdiq(t, f){ if (tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2')) tg.showConfirm(t, ok => ok && f()); else if (confirm(t)) f(); }
+
+function mahOyna(mid){
+  const m = mid ? mahById(mid) : {n:'', b:'kg', narx:'', ic:'🛒'};
+  let b = m.b, ic = m.ic || '🛒';
+  ochOyna(`<h2>${mid ? 'Mahsulotni tahrirlash' : 'Yangi mahsulot'}<button class="x" id="yop">✕</button></h2>
+    <label>Nomi</label><input id="mn" value="${esc(m.n)}" placeholder="Masalan: Mol go'shti">
+    <label>Birligi</label><div class="seg" id="mb">${Object.keys(BIRLIK).map(k => `<button data-b="${k}" class="${k===b?'on':''}">${BIRLIK[k].n}</button>`).join('')}</div>
+    <label id="nl">Narxi (1 ${BIRLIK[b].n} uchun, so'm)</label><input id="mp" type="number" inputmode="numeric" value="${m.narx}" placeholder="0">
+    <label>Belgi</label><div class="chips" id="mi">${IKON.map(x => `<button class="chip ${x===ic?'on':''}" data-ic="${x}">${x}</button>`).join('')}</div>
+    <button class="btn" id="msave">Saqlash</button>
+    ${mid ? '<div class="gap"></div><button class="btn red" id="mdel">O\'chirish</button>' : ''}`);
+  $('#yop').onclick = yop;
+  $('#mb').onclick = e => { const k = e.target.dataset.b; if (!k) return; b = k; $('#mb').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.b === k)); $('#nl').textContent = `Narxi (1 ${BIRLIK[k].n} uchun, so'm)`; };
+  $('#mi').onclick = e => { const k = e.target.dataset.ic; if (!k) return; ic = k; $('#mi').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.ic === k)); };
+  $('#msave').onclick = () => {
+    const n = $('#mn').value.trim(), narx = parseFloat($('#mp').value) || 0;
+    if (!n) return toast('Nomini yozing');
+    if (mid) Object.assign(m, {n, b, narx, ic}); else D.mah.push({id:id(), n, b, narx, ic});
+    save(); yop(); render(); toast('Saqlandi');
+  };
+  if (mid) $('#mdel').onclick = () => {
+    const ish = D.tao.filter(t => t.items.some(i => i.pid === mid)).length;
+    tasdiq(ish ? `Bu mahsulot ${ish} ta taomda bor. O'chirilsa, taomlardan ham olib tashlanadi. O'chiraymi?` : `«${m.n}» o'chirilsinmi?`, () => {
+      D.mah = D.mah.filter(x => x.id !== mid); D.tao.forEach(t => t.items = t.items.filter(i => i.pid !== mid));
+      save(); yop(); render();
+    });
+  };
+}
+
+function taoOyna(tid){
+  const asl = tid ? taoById(tid) : null;
+  const t = asl ? JSON.parse(JSON.stringify(asl)) : {n:'', ic:'🍲', items:[]};
+  function chiz(){
+    const sum = taomNarx(t);
+    ochOyna(`<h2>${tid ? 'Taomni tahrirlash' : 'Taom yasash'}<button class="x" id="yop">✕</button></h2>
+      <label>Taom nomi</label><input id="tn" value="${esc(t.n)}" placeholder="Masalan: Osh">
+      <label>Belgi</label><div class="chips" id="ti">${TIKON.map(x => `<button class="chip ${x===t.ic?'on':''}" data-ic="${x}">${x}</button>`).join('')}</div>
+      <label>Mahsulotlar (miqdori)</label>
+      <div class="card" id="titems">${t.items.length ? t.items.map((it, j) => { const m = mahById(it.pid); if (!m) return ''; return `<div class="li">
+          <div class="grow"><div class="name">${m.ic||''} ${esc(m.n)}</div><div class="sub">${pul(qatorNarx(it))}</div></div>
+          <input class="qty" type="number" inputmode="decimal" data-q="${j}" value="${it.q}"><span class="sub" style="width:34px">${BIRLIK[m.b].m}</span>
+          <button class="x" data-rm="${j}">✕</button></div>`; }).join('') : '<div class="sub" style="padding:6px 0">Hali mahsulot tanlanmagan</div>'}</div>
+      <button class="btn out" id="tanla">+ Mahsulot tanlash</button>
+      <div class="total"><span>Tannarxi:</span><span id="tsum">${pul(sum)}</span></div>
+      <button class="btn" id="tsave">${tid ? 'Saqlash' : "Taomlar ro'yxatiga qo'shish"}</button>
+      ${tid ? '<div class="gap"></div><button class="btn red" id="tdel">Taomni o\'chirish</button>' : ''}`);
+    $('#yop').onclick = yop;
+    $('#tn').oninput = e => t.n = e.target.value;
+    $('#ti').onclick = e => { const k = e.target.dataset.ic; if (!k) return; t.ic = k; $('#ti').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.ic === k)); };
+    $('#titems').oninput = e => { const j = e.target.dataset.q; if (j == null) return; t.items[j].q = parseFloat(e.target.value) || 0;
+      e.target.closest('.li').querySelector('.sub').textContent = pul(qatorNarx(t.items[j])); $('#tsum').textContent = pul(taomNarx(t)); };
+    $('#titems').onclick = e => { const j = e.target.dataset.rm; if (j == null) return; t.items.splice(j, 1); chiz(); };
+    $('#tanla').onclick = () => tanlash(t, chiz);
+    $('#tsave').onclick = () => {
+      t.n = t.n.trim(); if (!t.n) return toast('Taom nomini yozing');
+      if (!t.items.length) return toast('Kamida bitta mahsulot tanlang');
+      if (asl) Object.assign(asl, t); else D.tao.push(Object.assign(t, {id:id()}));
+      save(); yop(); tab = 'tao'; render(); toast("Taomlar ro'yxatiga qo'shildi");
+    };
+    if (tid) $('#tdel').onclick = () => tasdiq(`«${asl.n}» o'chirilsinmi? Haftalik menyudan ham olib tashlanadi.`, () => {
+      D.tao = D.tao.filter(x => x.id !== tid); for (let k = 0; k < 7; k++) D.haf[k] = D.haf[k].filter(x => x !== tid);
+      save(); yop(); render();
+    });
+  }
+  chiz();
+}
+function tanlash(t, orqaga){
+  const bor = new Set(t.items.map(i => i.pid));
+  const ro = D.mah.filter(m => !bor.has(m.id)).sort((a,b) => a.n.localeCompare(b.n));
+  ochOyna(`<h2>Mahsulot tanlang<button class="x" id="orq">✕</button></h2>
+    ${ro.length ? `<div class="card" id="plist">${ro.map(m => `<div class="li" data-p="${m.id}" style="cursor:pointer"><div class="ic">${m.ic||'🛒'}</div>
+      <div class="grow"><div class="name">${esc(m.n)}</div><div class="sub">1 ${BIRLIK[m.b].n} — ${pul(m.narx)}</div></div><b style="color:var(--g);font-size:22px">+</b></div>`).join('')}</div>`
+      : `<div class="empty">${D.mah.length ? 'Hamma mahsulot tanlangan' : "Avval «Mahsulotlar» bo'limida mahsulot qo'shing"}</div>`}`);
+  $('#orq').onclick = orqaga;
+  const pl = $('#plist'); if (pl) pl.onclick = e => { const r = e.target.closest('[data-p]'); if (!r) return;
+    const m = mahById(r.dataset.p); t.items.push({pid:m.id, q: m.b === 'dona' ? 1 : (m.b === 'l' ? 100 : 500)}); orqaga(); };
+}
+
+function royxat(){
+  const yig = {}; let jami = 0, bor = false;
+  for (let k = 0; k < 7; k++) D.haf[k].forEach(tid => { const t = taoById(tid); if (!t) return; bor = true;
+    t.items.forEach(it => { const m = mahById(it.pid); if (!m) return; yig[m.id] = (yig[m.id] || 0) + it.q; }); });
+  if (!bor) return toast('Avval kunlarga taom qo\'shing');
+  const qator = Object.keys(yig).map(pid => { const m = mahById(pid), q = yig[pid], narx = q / BIRLIK[m.b].k * m.narx; jami += narx; return {m, q, narx}; })
+    .sort((a,b) => a.m.n.localeCompare(b.m.n));
+  const kunlar = KUNLAR.map((k,i) => D.haf[i].length ? k + ': ' + D.haf[i].map(x => (taoById(x)||{}).n).filter(Boolean).join(', ') : null).filter(Boolean);
+  ochOyna(`<h2>📋 Bozorlik ro'yxati<button class="x" id="yop">✕</button></h2>
+    <div class="sub" style="margin-bottom:10px">${kunlar.map(esc).join('<br>')}</div>
+    <div class="card" id="rl">${qator.map(r => `<div class="li ${D.olingan[r.m.id] ? 'done' : ''}" data-ol="${r.m.id}" style="cursor:pointer">
+      <div class="cb">✓</div><div class="grow"><div class="name">${r.m.ic||''} ${esc(r.m.n)}</div><div class="sub">${miqdorMatn(r.q, r.m.b)}</div></div>
+      <div class="price">${pul(r.narx)}</div></div>`).join('')}</div>
+    <div class="total"><span>Umumiy narx:</span><span>${pul(jami)}</span></div>
+    <button class="btn" id="nusxa">Nusxa olish (yuborish uchun)</button>`);
+  $('#yop').onclick = yop;
+  $('#rl').onclick = e => { const r = e.target.closest('[data-ol]'); if (!r) return; const k = r.dataset.ol;
+    if (D.olingan[k]) delete D.olingan[k]; else D.olingan[k] = 1; r.classList.toggle('done'); save(); };
+  $('#nusxa').onclick = () => {
+    const matn = "🛒 Bozorlik ro'yxati\n" + kunlar.join('\n') + '\n\n' + qator.map(r => `• ${r.m.n} — ${miqdorMatn(r.q, r.m.b)} — ${pul(r.narx)}`).join('\n') + '\n\nJami: ' + pul(jami);
+    const ok = () => toast('Nusxa olindi');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(matn).then(ok, () => qolda(matn)); else qolda(matn);
+  };
+}
+function qolda(matn){ const a = document.createElement('textarea'); a.value = matn; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast('Nusxa olindi'); } catch(e){} a.remove(); }
+
+/* ---------- hodisalar ---------- */
+document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.tab; qidir = ''; render(); window.scrollTo(0,0); };
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('#modal')) return;
+  const m = t.closest('[data-mah]'); if (m) return mahOyna(m.dataset.mah);
+  const ta = t.closest('[data-tao]'); if (ta) return taoOyna(ta.dataset.tao);
+  if (t.id === 'yangiMah') return mahOyna(null);
+  if (t.id === 'yangiTao') return taoOyna(null);
+  if (t.dataset.kun != null) { const k = +t.dataset.kun; tanKun.has(k) ? tanKun.delete(k) : tanKun.add(k); return rHaf(); }
+  if (t.dataset.tt) { const k = t.dataset.tt; tanTaom.has(k) ? tanTaom.delete(k) : tanTaom.add(k); return rHaf(); }
+  if (t.id === 'kungaQosh') { tanKun.forEach(k => tanTaom.forEach(x => D.haf[k].push(x))); toast(`${tanKun.size} kunga ${tanTaom.size} ta taom qo'shildi`); tanKun.clear(); tanTaom.clear(); save(); return rHaf(); }
+  if (t.dataset.del) { const [k, j] = t.dataset.del.split(':').map(Number); D.haf[k].splice(j, 1); save(); return rHaf(); }
+  if (t.id === 'tozala') return tasdiq('Butun haftalik menyu tozalansinmi?', () => { for (let k = 0; k < 7; k++) D.haf[k] = []; D.olingan = {}; save(); rHaf(); });
+  if (t.id === 'royxat') return royxat();
+});
+
+/* telefonga o'rnatish va internetsiz ishlash */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+yukla().then(d => {
+  if (d && d.mah) { D = Object.assign(D, d); for (let k = 0; k < 7; k++) D.haf[k] = D.haf[k] || []; D.olingan = D.olingan || {}; }
+  else { namuna(); save(); }
+  render();
+});
+</script>
+</body>
+</html>
